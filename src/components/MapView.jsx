@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { useApp } from '../context/AppContext.jsx';
 
@@ -34,6 +35,20 @@ function MapClickHandler({ onPickLocation }) {
   return null;
 }
 
+function RecenterMap({ center }) {
+  const map = useMap();
+  const lat = center?.[0];
+  const lng = center?.[1];
+
+  useEffect(() => {
+    if (typeof lat === 'number' && typeof lng === 'number') {
+      map.setView([lat, lng]);
+    }
+  }, [map, lat, lng]);
+
+  return null;
+}
+
 export default function MapView({
   markers = [],
   center,
@@ -65,6 +80,8 @@ export default function MapView({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+
+        <RecenterMap center={mapCenter} />
 
         {pickable && <MapClickHandler onPickLocation={onPickLocation} />}
 
